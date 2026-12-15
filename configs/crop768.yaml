@@ -1,0 +1,94 @@
+# Crop-size sensitivity run, crop size 768 px
+crops:
+  max_coverage: 0.98
+  min_coverage: 0.02
+  size: 768
+  stride: 768
+data:
+  class_counts_expected:
+    0: 17
+    1: 8
+    2: 6
+    3: 6
+  class_names:
+    0: No flow
+    1: Fast flow
+    2: Moderate flow
+    3: Slow flow
+  excluded_powders:
+  - Cu-FL
+  - Cu-Den1-QH
+  - Cu-SP1-WEB
+  flow_boundaries_s:
+  - 25
+  - 60
+  n_powders_expected: 37
+  ord_rank:
+    0: 3
+    1: 0
+    2: 1
+    3: 2
+deep:
+  amp: true
+  batch_size: 32
+  channels_last: true
+  crops_per_powder_epoch: 40
+  embed_seed0: true
+  epochs: 25
+  eval_batch_size: 64
+  label_smoothing: 0.05
+  lr_backbone: 0.0001
+  lr_head: 0.0003
+  patience: 8
+  save_checkpoints: true
+  warmup_epochs: 1
+  weight_decay: 0.01
+features:
+  circ_min_area_px: 30
+  circ_min_particles: 5
+  granulometry_radii:
+  - 1
+  - 2
+  - 3
+  - 5
+  - 8
+  - 12
+  - 18
+  - 26
+  - 36
+  - 50
+  - 70
+  - 100
+  invariance_n_crops: 50
+  log1p_candidates:
+  - granulometric_r50_px
+  - branch_density_per1000skel
+  log1p_skew_threshold: 1.0
+  n_workers: 10
+  names:
+  - coverage
+  - largest_component_frac
+  - granulometric_r50_px
+  - branch_density_per1000skel
+  - circ_med
+paths:
+  labels_csv: data/targets_4class.csv
+  mask_root: data/masks
+  out_root: outputs/crop768
+seed: 2026
+splits:
+  inner_cv_folds: 3
+  inner_val_frac: 0.15
+  sgkf_folds: 5
+  sgkf_seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+stats:
+  boot_seed: 12345
+  ece_bins: 10
+  n_boot: 2000
+tabular:
+  crops_per_powder_train: 100

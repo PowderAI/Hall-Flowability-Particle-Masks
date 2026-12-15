@@ -1,0 +1,62 @@
+# Flowability ML pipeline configuration. All scripts read this file; CLI flags override selected keys.
+paths:
+  mask_root: data/masks
+  labels_csv: data/targets_4class.csv
+  out_root: outputs/crop400
+
+data:
+  n_powders_expected: 37
+  class_counts_expected: {0: 17, 1: 8, 2: 6, 3: 6}
+  excluded_powders: ["Cu-FL", "Cu-Den1-QH", "Cu-SP1-WEB"]
+  class_names: {0: "No flow", 1: "Fast flow", 2: "Moderate flow", 3: "Slow flow"}
+  # ordinal rank (worse flowability = higher rank); class id -> rank
+  ord_rank: {1: 0, 2: 1, 3: 2, 0: 3}
+  flow_boundaries_s: [25, 60]
+
+crops:
+  size: 400
+  stride: 400            # 200 = optional overlapping-crop ablation (writes cache/stride200/)
+  min_coverage: 0.02
+  max_coverage: 0.98
+
+features:
+  names: [coverage, largest_component_frac, granulometric_r50_px, branch_density_per1000skel, circ_med]
+  granulometry_radii: [1, 2, 3, 5, 8, 12, 18, 26, 36, 50, 70, 100]
+  circ_min_area_px: 30
+  circ_min_particles: 5
+  log1p_candidates: [granulometric_r50_px, branch_density_per1000skel]
+  log1p_skew_threshold: 1.0
+  n_workers: 10
+  invariance_n_crops: 50
+
+splits:
+  sgkf_folds: 5
+  sgkf_seeds: [0, 1, 2, 3, 4]
+  inner_val_frac: 0.15
+  inner_cv_folds: 3      # inner group-CV for tabular hyper-parameter grids
+
+tabular:
+  crops_per_powder_train: 100   # crop-level baselines: cap per powder (equal powder contribution)
+
+deep:
+  epochs: 25
+  patience: 8
+  batch_size: 32
+  crops_per_powder_epoch: 40
+  lr_head: 3.0e-4
+  lr_backbone: 1.0e-4
+  weight_decay: 1.0e-2
+  label_smoothing: 0.05
+  warmup_epochs: 1
+  eval_batch_size: 128
+  amp: true
+  channels_last: true
+  save_checkpoints: true
+  embed_seed0: true       # save out-of-fold crop embeddings for seed 0 (UMAP / MIL)
+
+stats:
+  n_boot: 2000
+  ece_bins: 10
+  boot_seed: 12345
+
+seed: 2026
